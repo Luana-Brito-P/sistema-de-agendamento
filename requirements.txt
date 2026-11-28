@@ -1,2 +1,4 @@
 Flask
-Flask_Session
+Flask-Session
+cs50
+gunicorn
