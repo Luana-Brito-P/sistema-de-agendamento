@@ -10,6 +10,18 @@ https://sistema-agendamento-xz8j.onrender.com
 #### Description:
 Demonstração do Sistema de Agendamento, desenvolvido como projeto final do curso CS50x, utilizando Python, Flask, SQLite, HTML, CSS e JavaScript.
 
+## Documentação
+
+O projeto possui um documento de Especificação de Requisitos de Software (SRS), contendo a descrição do sistema, seus requisitos funcionais e não funcionais, regras de negócio e protótipos das interfaces.
+
+📄 [Acessar documento SRS](docs/SRS-Sistema-de-Agendamento.pdf)
+
+## Equipe de elaboração
+
+O desenvolvimento da documentação de requisitos (SRS) contou com a colaboração de:
+
+- **Emilly Danielly Guedes da Silva** 
+- **Ricardo Vieira Dias** 
 
 
 ## Introdução
