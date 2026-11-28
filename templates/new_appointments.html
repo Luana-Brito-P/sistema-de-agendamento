@@ -1,0 +1,240 @@
+{% extends "layout.html" %}
+
+
+{% block title %}
+    Novo Agendamento
+{% endblock %}
+
+{% block main %}
+
+    <h2 class="mb-4">Novo Agendamento</h2>
+
+    <script>
+        const availability = [
+            {% for item in availability %}
+                {
+                    therapist_id: "{{ item.therapist_id}}",
+                    weekday: "{{ item.weekday }}",
+                    start_time: "{{ item.start_time }}",
+                    end_time: "{{ item.end_time }}"
+                }{% if not loop.last %},{% endif %}
+            {% endfor%}
+        ];
+    </script>
+
+    <form action="/appointments/new" method="post">
+
+        <!-- Terapeuta -->
+         <div class="mb-3">
+            <label for="therapist" class="form-label">
+                Terapeuta
+            </label>
+
+            <select class="form-select" id="therapist" name="therapist_id" required>
+                <option value="" selected disabled
+                {% if not therapist_selected %}selected{% endif %}>
+
+                    Selecione o terapeuta
+                </option>
+
+                {% for therapist in therapists %}
+                    <option value="{{ therapist.id }}"
+                    {% if therapist_selected|int == therapist.id %}selected{% endif %}>
+                        {{ therapist.name }}
+                    </option>
+                {% endfor %}
+            </select>
+         </div>
+
+         <!-- Paciente -->
+         <div class="mb-3">
+            <label for="patient" class="form-label">
+                Paciente
+            </label>
+
+            <select class="form-select" id="patient" name="patient_id" required>
+                <option value="" selected disable>
+                    Selecione o paciente
+                </option>
+
+                {% for patient in patients%}
+                    <option value="{{ patient.id }}">
+                        {{ patient.name }}
+                    </option>
+                {% endfor %}
+            </select>
+         </div>
+
+         <!-- Sala -->
+          <div class="mb-3">
+            <label for="room" class="form-label">
+                Sala
+            </label>
+
+            <select class="form-select" id="room" name="room_id" required>
+                <option value="" selected disabled>
+                    Selecione a sala
+                </option>
+
+                {% for room in rooms %}
+                    <option value="{{ room.id }}"
+                        {% if room_selected == room.id|string %}selected{% endif %}>
+                        Sala {{ room.name }}
+                    </option>
+                {% endfor %}
+            </select>
+          </div>
+
+          <!-- Dia da semana -->
+           <div class="mb-3">
+                <label for="weekday" class="form-label">
+                    Dia da semana
+                </label>
+
+                <select class="form-select" id="weekday" name="weekday" required>
+                    <option value="" selected disabled>
+                        Selecione o dia
+                    </option>
+
+                    <option value="1" {% if weekday_selected == "1" %}selected{% endif %}>Segunda</option>
+                    <option value="2" {% if weekday_selected == "2" %}selected{% endif %}>Terça</option>
+                    <option value="3" {% if weekday_selected == "3" %}selected{% endif %}>Quarta</option>
+                    <option value="4" {% if weekday_selected == "4" %}selected{% endif %}>Quinta</option>
+                    <option value="5" {% if weekday_selected == "5" %}selected{% endif %}>Sexta</option>
+                    <option value="6" {% if weekday_selected == "6" %}selected{% endif %}>Sábado</option>
+                </select>
+           </div>
+
+           <!-- Horário -->
+            <div class="mb-3">
+                <label for="time" class="form-label">
+                    Horário
+                </label>
+
+                <select class="form-select" id="time" name="time" required>
+
+                        <option value="" selected disable>
+                            Selecione o horário
+                        </option>
+                        <option value="08:00">08:00</option>
+                        <option value="09:00">09:00</option>
+                        <option value="10:00">10:00</option>
+                        <option value="11:00">11:00</option>
+                        <option value="12:00">12:00</option>
+                        <option value="13:00">13:00</option>
+                        <option value="14:00">14:00</option>
+                        <option value="15:00">15:00</option>
+                        <option value="16:00">16:00</option>
+                        <option value="17:00">17:00</option>
+                        <option value="18:00">18:00</option>
+                        <option value="19:00">19:00</option>
+                </select>
+            </div>
+
+            <!-- Semestre -->
+             <div class="mb-3">
+                <label class="form-label">Semestre atual</label>
+                <div class="form-control bg-light">
+                    {{ current_semester }}
+                </div>
+                <small class="text-muted">
+                    O agendamento será registrado neste semestre.
+                </small>
+            </div>
+
+             <!-- Observações -->
+              <div class="mb-3">
+                <label for="notes" class="form-label">Observações</label>
+
+                <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary">
+                    Agendar
+              </button>
+
+              <a href="/appointments" class="btn btn-secondary">
+                    Cancelar
+              </a>
+    </form>
+
+    <script>
+        const therapistSelect = document.getElementById("therapist");
+        const weekdaySelect = document.getElementById("weekday");
+        const timeSelect = document.getElementById("time");
+        const timeSelected = "{{ time_selected or '' }}"
+
+        function updateTimes() {
+            const therapistId = therapistSelect.value;
+            const weekday = weekdaySelect.value;
+
+            // Limpa os horários atuais
+            timeSelect.innerHTML = "";
+
+            // Opção inicial
+            const defaultOption = document.createElement("option");
+            defaultOption.value = "";
+            defaultOption.textContent = "Selecione o horário";
+            defaultOption.disabled = true;
+            defaultOption.selected = true;
+
+            timeSelect.appendChild(defaultOption);
+
+            // Se ainda não escolheu terapeuta ou dia
+            if (!therapistId) {
+                if (timeSelected && weekday) {
+                const option = document.createElement("option");
+                option.value = timeSelected;
+                option.textContent = timeSelected;
+                option.selected = true;
+
+                timeSelect.appendChild(option);
+            }
+
+            return;
+            }
+
+            // Se ainda não escolheu o dia
+            if (!weekday) {
+                return;
+            }
+
+            // Procura as disponibilidades do terapeuta naquele dia
+            const available = availability.filter(item =>
+                item.therapist_id === therapistId && item.weekday === weekday
+            );
+
+            // Cria os horários
+            available.forEach(item => {
+                let [startHour] = item.start_time.split(":");
+                let [endHour] = item.end_time.split(":");
+
+                startHour = Number(startHour);
+                endHour = Number(endHour);
+
+                for (let hour = startHour; hour <= endHour; hour++) {
+
+                    // Sábado termina às 11:00
+                    if (weekday === "6" && hour > 11) {
+                        continue;
+                    }
+
+                    const option = document.createElement("option");
+                    option.value = `${String(hour).padStart(2, "0")}:00`;
+                    option.textContent = `${String(hour).padStart(2, "0")}:00`;
+
+                    if (option.value === timeSelected) {
+                        option.selected = true;
+                    }
+
+                    timeSelect.appendChild(option);
+                }
+            });
+        }
+
+        therapistSelect.addEventListener("change", updateTimes);
+        weekdaySelect.addEventListener("change", updateTimes);
+
+        updateTimes();
+    </script>
+{% endblock %}

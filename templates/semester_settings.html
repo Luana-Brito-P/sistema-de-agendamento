@@ -1,0 +1,64 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Configurar Semestre
+{% endblock %}
+
+{% block main %}
+
+<div class="container mt-4">
+
+    <h2 class="mb-3">Configurar semestre atual</h2>
+
+    <p class="text-muted">
+        Defina o semestre utilizado pelo sistema nos agendamentos,
+        na Agenda e no Dashboard.
+    </p>
+
+    <div class="card shadow-sm mx-auto" style="max-width: 500px;">
+        <div class="card-body">
+
+            <form method="post" action="/settings/semester">
+
+                <div class="mb-3">
+                    <label for="semester" class="form-label">
+                        Semestre atual
+                    </label>
+
+                    <input
+                        type="text"
+                        id="semester"
+                        name="semester"
+                        class="form-control"
+                        value="{{ current_semester }}"
+                        placeholder="Ex.: 2027.1"
+                        pattern="[0-9]{4}\.[12]"
+                        required
+                    >
+
+                    <div class="form-text">
+                        Utilize o formato ano.semestre, como 2027.1.
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Salvar semestre
+                </button>
+
+                <a href="/" class="btn btn-outline-secondary ms-2">
+                    Voltar
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+    <p class="text-muted small mt-3">
+        Alterar o semestre não exclui os agendamentos dos períodos anteriores.
+    </p>
+
+</div>
+
+{% endblock %}
+

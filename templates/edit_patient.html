@@ -1,0 +1,66 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Edit Patients
+{% endblock %}
+
+{% block main %}
+
+
+    <div class="container bg-light p-4 rounded mb-4">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        <h2 class="mb-5">Editar Paciente</h2>
+
+                        <form action="/patients/{{ patient.id }}/edit" method="post">
+
+                            <label class="form-label">Nome</label>
+                            <input class="form-control" name="name" value="{{ patient.name }}">
+
+                            <label class="form-label mt-3">Telefone</label>
+                            <input class="form-control" name="phone" value="{{ patient.phone }}">
+
+                            <label class="form-label">Data de Nascimento</label>
+                            <input class="form-control" type="date" name="birth" value="{{ patient.birthday }}">
+
+                            <label class="form-label mt-3">Status</label>
+                            <select class="form-select" name="status">
+
+                                <option value="waiting" {% if patient.status == "waiting" %}selected{% endif %}>Aguardando</option>
+
+                                <option value="assigned" {% if patient.status == "assigned" %}selected{% endif %}>Em atendimento</option>
+
+                                <option value="finished" {% if patient.status == "finished" %}selected{% endif %}>Alta</option>
+
+                            </select>
+
+                            <label class="form-label mt-3">Observações</label>
+                            <textarea class="form-control" rows="4" name="observations">{{ patient.observations }}</textarea>
+
+                            <button class="btn btn-primary mt-4">Salvar Alterações</button>
+                        </form>
+
+                        <hr my-5>
+                        <h4 class="text-danger">Excluir Paciente</h2>
+                        <p class="text-muted">Este procedimento nao pode ser desfeito.</p>
+
+                        <form action="/patients/{{ patient.id}}/delete" method="post">
+
+                            <button class="btn btn-outline-danger" type="submit"
+                            onclick="return confirm('Tem certeza que deseja excluir este paciente?')">
+                                Excluir Paciente
+                            </button>
+
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+    </div>
+
+
+
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Therapeutas
+{% endblock %}
+
+{% block main %}
+
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Terapeutas</h2>
+
+        <a href="/therapists/new" class="btn btn-primary" >
+            + Novo terapeuta
+        </a>
+    </div>
+
+    <form method="get" action="/therapists" class="mb-4">
+        <div class="search-box">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Pesquisar terapeuta..."
+                value="{{ search }}"
+            >
+
+            <button
+                type="submit"
+                class="search-button"
+                title="Pesquisar"
+                aria-label="Pesquisar"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    fill="currentColor"
+                    viewBox="0 0 16 16">
+                    <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001
+                        q.044.06.098.115l3.85 3.85a1 1 0 0 0
+                        1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1z
+                        M12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1
+                        11 0"/>
+                </svg>
+            </button>
+
+            {% if search %}
+                <a href="/therapists"
+                class="clear-search"
+                title="Limpar pesquisa">
+                    ×
+                </a>
+            {% endif %}
+
+        </div>
+    </form>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Telefone</th>
+                <th>Disponibilidade</th>
+                <th>Vagas</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for therapist in therapists %}
+                <tr>
+                    <td>
+                        <a href="/therapists/{{ therapist.id }}/edit"> {{ therapist.name }}</a>
+                    </td>
+                    <td>{{ therapist.phone}}</td>
+                    <td>
+                        {% if therapist.availability %}
+
+                            {% for availability in therapist.availability %}
+                                <div class="mb-1">
+                                    <span class="badge text-bg-light border">
+                                        {{ availability.weekday }}
+                                        -
+                                        {{ availability.start_time }}
+                                        às
+                                        {{ availability.end_time}}
+                                    </span>
+                                </div>
+
+                            {% endfor %}
+
+                        {% else %}
+                            <span class="text-muted">
+                                Sem disponibilidade
+                            </span>
+                        {%endif%}
+                    </td>
+                    <td>
+                        {% if therapist.slots %}
+                            {{ therapist.slots }}
+                        {% else %}
+                            -
+                        {%endif%}
+                    </td>
+                    <td>
+                        {% if therapist.availability %}
+                            <a href="/appointments/new?therapist_id={{ therapist.id }}" class="btn btn-sm btn-primary">Agendar</a>
+                        {% else %}
+                            <button class="btn btn-sm btn-secondary" disabled>Agendar</button>
+                        {% endif%}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

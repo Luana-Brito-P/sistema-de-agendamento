@@ -1,0 +1,129 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Editar Agendamento
+{% endblock%}
+
+{% block main %}
+
+    <h2 class="mb-4">Editar Agendamento</h2>
+
+    <form method="post">
+
+        <div class="mb-3">
+            <label for="patient" class="form-label">Paciente</label>
+            <select class="form-select" id="patient" name="patient_id" required>
+                <option value="">Selecione o paciente</option>
+
+                {% for patient in patients %}
+                    <option
+                        value="{{ patient.id }}"
+                        {% if patient.id == appointment.patient_id %}selected{% endif %}
+                    >
+                        {{ patient.name }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="therapist" class="form-label">Terapeuta</label>
+            <select class="form-select" id="therapist" name="therapist_id" required>
+                <option value="">Selecione o terapeuta</option>
+
+                {% for therapist in therapists %}
+                    <option
+                        value="{{ therapist.id }}"
+                        {% if therapist.id == appointment.therapist_id %}selected{% endif %}
+                    >
+                        {{therapist.name}}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="room" class="form-label">Consultório</label>
+            <select class="form-select" id="room" name="room_id" required>
+                <option value="">Selecione o consultório</option>
+
+                {% for room in rooms %}
+                    <option
+                        value="{{  room.id }}"
+                        {% if room.id == appointment.room_id %}selected{% endif %}
+                    >
+                        {{ room.name }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="room" class="form-label">Dia da Semana</label>
+            <select class="form-select" id="weekday" name="weekday" required>
+                <option value="">Selecione o dia </option>
+
+                <option value="1" {% if appointment.weekday == 1 %}selected{% endif %}>Segunda</option>
+                <option value="2" {% if appointment.weekday == 2 %}selected{% endif %}>Terça</option>
+                <option value="3" {% if appointment.weekday == 3 %}selected{% endif %}>Quarta</option>
+                <option value="4" {% if appointment.weekday == 4 %}selected{% endif %}>Quinta</option>
+                <option value="5" {% if appointment.weekday == 5 %}selected{% endif %}>Sexta</option>
+                <option value="6" {% if appointment.weekday == 6 %}selected{% endif %}>Sábado</option>
+
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="time" class="form-label">Horário</label>
+
+            <input
+                class="form-control"
+                type="time"
+                id="time"
+                name="time"
+                min="08:00"
+                max="19:00"
+                step="3600"
+                value="{{ appointment.time }}"
+                required
+            >
+        </div>
+
+        <div class="mb-3">
+            <label for="semester" class="form-label">Semester</label>
+
+            <input
+                class="form-control"
+                type="text"
+                id="semester"
+                name="semester"
+                value="{{ appointment.semester}}"
+                required
+            >
+        </div>
+
+        <div class="mb-3">
+            <label for="notes" class="form-label">Observação</label>
+
+            <textarea
+                class="form-control"
+                id="notes"
+                name="notes"
+                rows="3"
+            >{{ appointment.note or "" }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Salvar alterações
+        </button>
+
+        <a href="/appointments" class="btn btn-secondary">
+            Cancelar
+        </a>
+
+    </form>
+
+{% endblock %}

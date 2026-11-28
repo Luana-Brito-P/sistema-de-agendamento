@@ -1,0 +1,209 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Agenda
+{% endblock%}
+
+{% block main %}
+
+    <form method="get" action="/appointments" class="mb-4">
+
+        <div class="d-flex gap-2 align-items-center">
+
+            <select
+                name="therapist_id"
+                class="form-select agenda-filter"
+                onchange="this.form.submit()"
+            >
+                <option value="">Todos os terapeutas</option>
+
+                {% for therapist in therapists %}
+                    <option value="{{ therapist.id }}"
+                        {% if therapist_selected == therapist.id|string %}selected{% endif %}>
+                        {{ therapist.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select
+                name="weekday"
+                class="form-select agenda-filter"
+                onchange="this.form.submit()"
+            >
+                <option value="">Todos os dias</option>
+
+                <option value="1"
+                    {% if weekday_selected == "1" %}selected{% endif %}>
+                    Segunda-feira
+                </option>
+
+                <option value="2"
+                    {% if weekday_selected == "2" %}selected{% endif %}>
+                    Terça-feira
+                </option>
+
+                <option value="3"
+                    {% if weekday_selected == "3" %}selected{% endif %}>
+                    Quarta-feira
+                </option>
+
+                <option value="4"
+                    {% if weekday_selected == "4" %}selected{% endif %}>
+                    Quinta-feira
+                </option>
+
+                <option value="5"
+                    {% if weekday_selected == "5" %}selected{% endif %}>
+                    Sexta-feira
+                </option>
+
+                <option value="6"
+                    {% if weekday_selected == "6" %}selected{% endif %}>
+                    Sábado
+                </option>
+            </select>
+
+            <select
+                name="room_id"
+                class="form-select agenda-filter"
+                onchange="this.form.submit()"
+            >
+                <option value="">Todos os consultórios</option>
+
+                {% for room in rooms %}
+                    <option value="{{ room.id }}"
+                        {% if room_selected == room.id|string %}selected{% endif %}>
+                        Consultório {{ room.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+        </div>
+
+    </form>
+
+    {% if weekday_selected or therapist_selected or room_selected %}
+
+        <div class="agenda-active-filters mb-4">
+
+            <span class="text-muted small">
+                Filtros ativos:
+            </span>
+
+            {% if weekday_selected %}
+                <span class="badge rounded-pill text-bg-light border">
+                    Dia: {{ weekday_name(weekday_selected|int) }}
+                </span>
+            {% endif %}
+
+            {% if therapist_selected %}
+                {% for therapist in therapists %}
+                    {% if therapist_selected == therapist.id|string %}
+                        <span class="badge rounded-pill text-bg-light border">
+                            Terapeuta: {{ therapist.name }}
+                        </span>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            {% if room_selected %}
+                {% for room in rooms %}
+                    {% if room_selected == room.id|string %}
+                        <span class="badge rounded-pill text-bg-light border">
+                            Consultório: {{ room.name }}
+                        </span>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            <a
+                href="/appointments"
+                class="btn btn-sm btn-outline-secondary"
+            >
+                Limpar filtros
+            </a>
+
+        </div>
+
+    {% endif %}
+
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Dia da Semana</th>
+                <th>Horário</th>
+                <th>Consultório</th>
+                <th>Terapeuta</th>
+                <th>Paciente</th>
+                <th>Observação</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+
+            {% for slot in schedule %}
+
+                <tr class="
+                    {% if loop.index0 % (rooms|length) == 0 %}
+                        agenda-hour-start
+                    {% endif %}
+                ">
+
+                    <td>{{ weekday_name(slot.weekday) }}</td>
+
+                    <td>{{ slot.time }}</td>
+
+                    <td>{{ slot.room_name }}</td>
+
+                    {% if slot.appointment %}
+
+                        <td>{{ slot.appointment.therapist_name }}</td>
+
+                        <td>{{ slot.appointment.patient_name }}</td>
+
+                        <td>{{ slot.appointment.notes }}</td>
+
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+
+                                <a href="/appointments/{{ slot.appointment.id }}/edit"
+                                class="btn btn-sm btn-outline-primary">
+                                    Editar
+                                </a>
+
+                                <a href="/appointments/{{ slot.appointment.id }}/delete"
+                                class="btn btn-sm btn-outline-danger"
+                                onclick="return confirm('Tem certeza que deseja excluir este agendamento?');">
+                                    Excluir
+                                </a>
+
+                            </div>
+                        </td>
+
+                    {% else %}
+
+                        <td>-</td>
+
+                        <td>-</td>
+
+                        <td>-</td>
+
+                        <td>
+                            {% if slot.can_schedule %}
+                            <a href="/appointments/new?weekday={{ slot.weekday }}&time={{ slot.time }}&room_id={{ slot.room_id}}"
+                            class="btn btn-sm btn-outline-success">
+                                Agendar
+                            </a>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                    {% endif %}
+
+                </tr>
+
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

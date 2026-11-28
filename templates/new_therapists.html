@@ -1,0 +1,129 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Cadastro de Terapeuta
+{% endblock %}
+
+{% block main %}
+
+    <h2 class="mb-5">Cadastro de Terapeuta</h2>
+
+    <div class="container bg-light p-4 rounded">
+
+        <form action="/therapists/new" method="post">
+
+            <div class="mb-3" >
+                <label class="form-label">Nome</label>
+                <input class="form-control mx-auto w-auto" name="name"  type="text" autocomplete="off" required>
+            </div>
+            <div class="mb-3" >
+                <label class="form-label">Telefone</label>
+                <input class="form-control mx-auto w-auto" name="phone"  type="text" autocomplete="off" required>
+            </div>
+
+            <div class="mb-3" >
+                <label class="form-label">Vagas</label>
+                <input class="form-control mx-auto w-auto" name="slots"  type="number" min="1" autocomplete="off" required>
+            </div>
+
+            <div class="mb-3" >
+                <label class="form-label">Disponibilidade da Semana</label>
+
+                <div id="availability-container">
+
+                    <div class="row g-2 mb-2 availability-row justify-content-center">
+
+                        <div class="col-md-4">
+                            <select class="form-select" name="weekday[]" required>
+                                <option value="">Dia</option>
+                                <option value="1">Segunda</option>
+                                <option value="2">Terça</option>
+                                <option value="3">Quarta</option>
+                                <option value="4">Quinta</option>
+                                <option value="5">Sexta</option>
+                                <option value="6">Sábado</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-2">
+                            <input class="form-control" name="start_time[]" type="time" min="08:00" max="20:00" step="1800" required>
+                        </div>
+
+                        <div class="col-md-2">
+                            <input class="form-control" name="end_time[]" type="time" min="08:00" max="20:00" step="1800" required>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="add-availability">+ Adicionar disponibilidade</button>
+            </div>
+
+            <button class="btn btn-primary" type="submit">Cadastrar</button>
+
+        </form>
+
+    </div>
+
+    <script>
+        document.getElementById("add-availability").addEventListener("click", function () {
+            const container = document.getElementById("availability-container");
+            const row = document.createElement("div");
+
+            row.classList.add("row", "g-2", "mb-2", "availability-row", "justify-content-center");
+
+            row.innerHTML = `
+                <div class="col-md-3">
+                    <select class="form-select" name="weekday[]" required>
+                        <option value="">Dia</option>
+                        <option value="1">Segunda</option>
+                        <option value="2">Terça</option>
+                        <option value="3">Quarta</option>
+                        <option value="4">Quinta</option>
+                        <option value="5">Sexta</option>
+                        <option value="6">Sábado</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <input
+                        class="form-control"
+                        name="start_time[]"
+                        type="time"
+                        min="08:00"
+                        max="20:00"
+                        step="1800"
+                        required>
+                </div>
+
+                <div class="col-md-2">
+                    <input
+                        class="form-control"
+                        name="end_time[]"
+                        type="time"
+                        min="08:00"
+                        max="20:00"
+                        step="1800"
+                        required>
+                </div>
+
+
+                <div class="col-md-2">
+                    <button
+                        type="button"
+                        class="btn btn-outline-danger remove-availability">
+                        Remover
+                    </button>
+                </div>
+            `;
+
+            container.appendChild(row);
+
+        });
+
+        document.getElementById("availability-container").addEventListener("click", function (event) {
+            if (event.target.classList.contains("remove-availability")) {
+                event.target.closest(".availability-row").remove();
+            }
+        });
+    </script>
+
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Edit Patients
+{% endblock %}
+
+{% block main %}
+
+
+    <div class="container bg-light p-4 rounded mb-4">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        <h2 class="mb-5">Editar Terapeuta</h2>
+
+                        <form action="/therapists/{{ therapist.id }}/edit" method="post">
+
+                            <label class="form-label">Nome</label>
+                            <input class="form-control" name="name" value="{{ therapist.name }}">
+
+                            <label class="form-label mt-3">Telefone</label>
+                            <input class="form-control" name="phone" value="{{ therapist.phone }}">
+
+                            <label class="form-label">Vagas</label>
+                            <input class="form-control" type="integer" name="slots" value="{{ therapist.slots }}">
+
+                            <label class="form-label mt-3">Disponibilidade</label>
+
+                            <div id="availability-container">
+
+                                {% for item in availability %}
+                                    <div class="row g-2 mb-2 availability-row justify-content-center">
+                                        <!-- weekday -->
+                                        <div class="col-md-3">
+                                            <select class="form-select" name="weekday[]" required>
+                                                <option value="1" {% if item.weekday == 1 %} selected{% endif %}>Segunda</option>
+                                                <option value="2" {% if item.weekday == 2 %} selected{% endif %}>Terça</option>
+                                                <option value="3" {% if item.weekday == 3 %} selected{% endif %}>Quarta</option>
+                                                <option value="4" {% if item.weekday == 4 %} selected{% endif %}>Quinta</option>
+                                                <option value="5" {% if item.weekday == 5 %} selected{% endif %}>Sexta</option>
+                                                <option value="6" {% if item.weekday == 6 %} selected{% endif %}>Sábado</option>
+                                            </select>
+                                        </div>
+
+                                        <!-- start_time -->
+                                         <div class="col-md-2">
+                                            <input
+                                                class="form-control"
+                                                name="start_time[]"
+                                                type="time"
+                                                value="{{ item.start_time }}"
+                                                min="08:00"
+                                                max="20:00"
+                                                step="1800"
+                                                required
+                                            >
+                                         </div>
+
+                                         <!-- end_time -->
+
+                                         <div class="col-md-2">
+                                            <input
+                                                class="form-control"
+                                                name="end_time[]"
+                                                type="time"
+                                                value="{{ item.end_time }}"
+                                                min="08:00"
+                                                max="20:00"
+                                                step="1800"
+                                                required
+                                            >
+                                         </div>
+
+                                        <!-- Botão remover -->
+                                         <div class="col-md-2">
+                                            <button type="button" class="btn btn-outline-danger remove-availability">Remover</button>
+                                         </div>
+                                    </div>
+                                {% endfor%}
+                            </div>
+
+                            <button type="button" id="add-availability" class="btn btn-outline-primary mt-2">+ Adicionar disponibilidade</button>
+
+                            <br>
+
+                            <button class="btn btn-primary mt-4">Salvar Alterações</button>
+                        </form>
+
+                        <hr my-5>
+                        <h4 class="text-danger">Excluir Terapeuta</h2>
+                        <p class="text-muted">Este procedimento nao pode ser desfeito.</p>
+
+                        <form action="/therapists/{{ therapist.id}}/delete" method="post">
+
+                            <button class="btn btn-outline-danger" type="submit"
+                            onclick="return confirm('Tem certeza que deseja excluir este terapeuta?')">
+                                Excluir Terapeuta
+                            </button>
+
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+    </div>
+
+     <script>
+        document.getElementById("add-availability").addEventListener("click", function () {
+            const container = document.getElementById("availability-container");
+            const row = document.createElement("div");
+
+            row.classList.add("row", "g-2", "mb-2", "availability-row", "justify-content-center");
+
+            row.innerHTML = `
+                <div class="col-md-3">
+                    <select class="form-select" name="weekday[]" required>
+                        <option value="">Dia</option>
+                        <option value="1">Segunda</option>
+                        <option value="2">Terça</option>
+                        <option value="3">Quarta</option>
+                        <option value="4">Quinta</option>
+                        <option value="5">Sexta</option>
+                        <option value="6">Sábado</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <input
+                        class="form-control"
+                        name="start_time[]"
+                        type="time"
+                        min="08:00"
+                        max="20:00"
+                        step="1800"
+                        required>
+                </div>
+
+                <div class="col-md-2">
+                    <input
+                        class="form-control"
+                        name="end_time[]"
+                        type="time"
+                        min="08:00"
+                        max="20:00"
+                        step="1800"
+                        required>
+                </div>
+
+
+                <div class="col-md-2">
+                    <button
+                        type="button"
+                        class="btn btn-outline-danger remove-availability">
+                        Remover
+                    </button>
+                </div>
+            `;
+
+            container.appendChild(row);
+
+        });
+
+        document.getElementById("availability-container").addEventListener("click", function (event) {
+            if (event.target.classList.contains("remove-availability")) {
+                event.target.closest(".availability-row").remove();
+            }
+        });
+    </script>
+
+{% endblock %}
+
+
